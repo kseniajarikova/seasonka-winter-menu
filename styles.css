@@ -316,3 +316,9 @@ footer>a:last-child{color:var(--purple)}
   .recipe-name{font-size:15px}
   .recipe-meta{font-size:9px}
 }
+.independent-week-shopping{margin:0 0 18px;padding:18px;background:#f4f6f0;border:1px solid #d7e2cf;border-radius:15px;color:#344536}
+.independent-week-shopping h3{margin:0 0 7px;font:700 19px Georgia,serif}
+.independent-week-shopping p{margin:0 0 12px;font-size:13px;line-height:1.5}
+.independent-toggle{display:flex;align-items:center;gap:9px;font-weight:700;font-size:13px;cursor:pointer}
+.independent-toggle input,.independent-items input{accent-color:var(--olive)}
+.independent-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:5px 12px;margin-top:14px}
