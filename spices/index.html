@@ -49,7 +49,7 @@ h2{font-size:clamp(23px,3.4vw,34px);line-height:1.08;margin-bottom:0;letter-spac
 .search-box input{border:0;outline:0;font:12px var(--sans);width:100%;color:var(--ink);background:transparent}
 .search-box:focus-within{outline:2px solid var(--lime);outline-offset:2px}
 .results{font-size:11px;color:#d7e5f2;margin:0 0 13px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
 .card{--accent:var(--lavender);min-width:0;display:flex;flex-direction:column;border:1px solid #bad8f44f;border-radius:15px;overflow:hidden;background:#173a61;box-shadow:0 3px 13px #1026422b;transition:transform .18s,box-shadow .18s}
 .card:nth-child(4n+2){--accent:var(--lime)}.card:nth-child(4n+3){--accent:var(--ice)}.card:nth-child(4n){--accent:var(--blush)}
 .card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
@@ -81,6 +81,24 @@ h2{font-size:clamp(23px,3.4vw,34px);line-height:1.08;margin-bottom:0;letter-spac
 .note{font-size:10px;color:#d7e5f2;margin:13px 0 32px}
 footer{padding:19px 0 24px;display:flex;justify-content:space-between;align-items:center;gap:14px;color:#e0eaf5;font-size:11px}
 footer a{color:var(--lime);text-decoration:none;font-weight:700}
+
+@media(min-width:941px){
+.grid{max-width:1060px;margin-inline:auto;grid-auto-rows:1fr;column-gap:32px;row-gap:28px}
+.card{padding:22px 24px}
+.card-top{min-height:104px;align-items:center}
+.card-heading{gap:16px}
+.card-copy{display:flex;flex-direction:column;justify-content:center;gap:4px}
+.card-copy .tag{width:max-content;max-width:100%;min-height:23px;display:flex;align-items:center}
+.card h3{font-size:23px;line-height:1.12;min-height:2.25em;display:flex;align-items:center;margin:2px 0}
+.product-icon{width:88px;height:88px;flex-basis:88px;border-radius:13px}
+.desc{font-size:13px;line-height:1.5;min-height:4.5em;margin:16px 0 13px}
+.try{font-size:13px;line-height:1.5;min-height:80px;padding:13px 15px;margin-bottom:13px}
+.book-ref{min-height:60px;font-size:11px;line-height:1.45;padding-top:10px;margin-bottom:14px}
+.book-ref-empty{visibility:hidden}
+.actions{margin-top:auto;gap:8px}
+.market{min-height:40px;padding:8px 7px;font-size:11px}
+.tried{min-height:25px;margin-top:12px}
+}
 @media(max-width:940px){.topbar{align-items:flex-start;flex-direction:column;gap:9px}.topnav{grid-template-columns:repeat(5,minmax(0,1fr));width:100%}.topnav a{font-size:10px;padding:7px 4px}.finder{grid-template-columns:1fr}.search-box{min-width:0;width:min(100%,420px)}.section-head{align-items:flex-start}.section-note{max-width:300px}}
 @media(max-width:670px){.topbar{min-height:0;padding:9px 12px;gap:8px}.brand{gap:8px}.brand-logo{width:min(145px,40vw);max-height:46px}.brand-season{font-size:8px;padding-left:8px}.topnav{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.topnav a{font-size:9px;white-space:normal;line-height:1.1;min-height:33px;display:grid;place-items:center}.topnav a:last-child{grid-column:1/-1;min-height:30px}
 .wrap{width:calc(100% - 24px)}.hero{min-height:270px;border-radius:17px;margin-top:12px}.hero-copy{padding:23px 17px;max-width:90%}.hero-picture{left:22%;background-position:center,0 33.333%}h1{font-size:clamp(32px,9vw,47px);margin-bottom:11px}.hero-copy>p:not(.eyebrow){font-size:13px;line-height:1.5}.eyebrow{font-size:9px;margin-bottom:8px}.market-cta{margin-top:16px;padding:11px 13px;font-size:11px}
@@ -175,7 +193,7 @@ top.appendChild(left);top.appendChild(make("span",{className:"number"},"№ "+St
 article.appendChild(top);
 article.appendChild(make("p",{className:"desc"},p.desc));
 var idea=make("div",{className:"try"});idea.appendChild(make("strong",{},"Попробуй так"));idea.appendChild(document.createTextNode(p.try));article.appendChild(idea);
-if(p.book&&p.book.length){var ref=make("div",{className:"book-ref"});ref.appendChild(make("span",{},"В книге рецептов: "));p.book.forEach(function(recipe,i){if(i)ref.appendChild(document.createTextNode("; "));var a=make("a",{href:bookUrl+"#recipe-"+recipe.id,target:"_blank",rel:"noopener"},"«"+recipe.title+"» ↗");ref.appendChild(a);});article.appendChild(ref);}
+if(p.book&&p.book.length){var ref=make("div",{className:"book-ref"});ref.appendChild(make("span",{},"В книге рецептов: "));p.book.forEach(function(recipe,i){if(i)ref.appendChild(document.createTextNode("; "));var a=make("a",{href:bookUrl+"#recipe-"+recipe.id,target:"_blank",rel:"noopener"},"«"+recipe.title+"» ↗");ref.appendChild(a);});article.appendChild(ref);}else{article.appendChild(make("div",{className:"book-ref book-ref-empty","aria-hidden":"true"}));}
 var actions=make("div",{className:"actions","aria-label":"Поиск товара на маркетплейсе"});
 [
 ["Ozon","https://www.ozon.ru/search/?text="],
