@@ -338,7 +338,7 @@
   function saveWeekMenu(){
     const week=current(),number=state.week;
     const title=`Меню и покупки · неделя ${number} · Soft & Super Power`;
-    const menu=week.days.map((day,di)=>`<section class="day"><h2>День ${(number-1)*7+di+1} · ${esc(day.name)}</h2><dl>${day.meals.map(m=>`<div><dt>${esc(m.slot)}</dt><dd>${esc(m.title)}</dd></div>`).join('')}</dl></section>`).join('');
+    const menu=week.days.map((day,di)=>`<section class="day"><h2>${esc(/^День\s+\d+/i.test(day.name)?day.name:`День ${(number-1)*7+di+1} · ${day.name}`)}</h2><dl>${day.meals.map(m=>`<div><dt>${esc(m.slot)}</dt><dd>${esc(m.title)}</dd></div>`).join('')}</dl></section>`).join('');
     const groceries=week.groceries.map(g=>`<section class="group"><h2>${esc(g.name)}</h2><ul>${g.items.map(item=>`<li><span class="box"></span>${esc(scaleText(item,state.people))}</li>`).join('')}</ul></section>`).join('');
     const extraOn=number===3&&localStorage.getItem('seasonka-week3-day15-independent')==='1';
     const extra=extraOn&&week.optionalDay15Groceries?.length?`<section class="group"><h2>Если начинаешь с третьей недели · обед дня 15</h2><ul>${week.optionalDay15Groceries.map(item=>`<li><span class="box"></span>${esc(scaleText(item,state.people))}</li>`).join('')}</ul></section>`:'';
@@ -355,7 +355,7 @@
     </style></head><body><div class="toolbar"><button onclick="window.print()">Сохранить как PDF / распечатать</button><span>В окне печати выбери «Сохранить как PDF».</span></div>
     <p class="eyebrow">Soft &amp; Super Power 2026</p><h1>${esc(title)}</h1><p class="meta">${formatCalories(state.calorieTarget)} ккал в день на человека · ${state.people} ${peopleWord(state.people)} · количества пересчитаны и округлены до целых</p>
     <section class="sheet"><h2>Меню недели</h2>${menu}</section>
-    <section class="sheet shopping"><h2>Список покупок</h2><p class="note">Молочные продукты можно заменить на аналоги на растительной основе. Продукты для заготовок следующей недели ищи в списке покупок следующей недели.</p>${groceries}${extra}</section>
+    <section class="sheet shopping"><h2>Список покупок</h2><p class="note">Молочные продукты можно заменить на аналоги на растительной основе.${number<3?' Продукты для заготовок следующей недели ищи в списке покупок следующей недели.':''}</p>${groceries}${extra}</section>
     </body></html>`;
     const printWindow=window.open('','_blank');
     if(!printWindow){alert('Разреши открытие вкладки, чтобы сохранить меню.');return}
