@@ -241,7 +241,7 @@
     const extraKey='seasonka-week3-day15-independent',extraItems=w.optionalDay15Groceries||[];
     const extraOn=state.week===3&&localStorage.getItem(extraKey)==='1';
     const independent=state.week===3?`<div class="independent-week-shopping"><h3>Начинаешь с третьей недели?</h3><p>Обед дня 15 готовится из ужина дня 14 во второй неделе. Поэтому продукты для него не входят в основной список третьей недели. Готовая кимчи 50 г уже есть в списке ниже.</p><label class="independent-toggle"><input id="independentDay15" type="checkbox" ${extraOn?'checked':''}> Добавить продукты для обеда дня 15</label>${extraOn?`<div class="independent-items">${extraItems.map((item,i)=>`<label class="check-item ${checked['extra-'+i]?'checked':''}"><input type="checkbox" data-extra-check="extra-${i}" ${checked['extra-'+i]?'checked':''}><span>${esc(scaleText(item,state.people))}</span></label>`).join('')}</div>`:''}</div>`:'';
-    $('#listSummary').innerHTML=`<strong>Список на ${state.people} ${peopleWord(state.people)}</strong><span>${formatCalories(state.calorieTarget)} ккал / день на человека · количества округлены до целых · <button class="quiet-button" id="clearChecks">Снять отметки</button></span>`;
+    $('#listSummary').innerHTML=`<strong>Список на ${state.people} ${peopleWord(state.people)}</strong><span>${formatCalories(state.calorieTarget)} ккал / день на человека · количества округлены до целых · Молочные продукты можно заменить на аналоги на растительной основе · <button class="quiet-button" id="clearChecks">Снять отметки</button></span>`;
     $('#clearChecks').onclick=()=>{localStorage.removeItem(key);localStorage.removeItem(selectionKey(state.week,state.people));renderGroceries()};
     $('#selectedShopping').innerHTML=independent+(selected.length?`<div class="selected-shopping-head"><div><p class="eyebrow">ТВОЙ ВЫБОР</p><h3>Ингредиенты выбранных рецептов <span>${selected.length}</span></h3></div><button class="quiet-button" id="clearSelection">Очистить выбор</button></div><p class="selected-note">Эти продукты добавлены сюда автоматически. Совпадения также подсвечены в общем списке ниже.</p><div class="selected-items">${selected.map(item=>`<label class="selected-item ${selectionChecks[item.id]?'checked':''}"><input type="checkbox" data-selected-check="${item.id}" ${selectionChecks[item.id]?'checked':''}><span><strong>${esc(scaleText(item.item,state.people))}</strong><small>${esc(item.day)} · ${esc(item.recipe)}</small></span></label>`).join('')}</div>`:'');
     const extraToggle=$('#independentDay15');if(extraToggle)extraToggle.onchange=()=>{localStorage.setItem(extraKey,extraToggle.checked?'1':'0');renderGroceries()};
@@ -335,6 +335,37 @@
       recipe.scrollIntoView({behavior:'smooth',block:'start'});
     }else window.scrollTo({top:origin.scrollY,behavior:'smooth'});
   };
+  function saveWeekMenu(){
+    const week=current(),number=state.week;
+    const title=`Меню и покупки · неделя ${number} · Soft & Super Power`;
+    const menu=week.days.map((day,di)=>`<section class="day"><h2>День ${(number-1)*7+di+1} · ${esc(day.name)}</h2><dl>${day.meals.map(m=>`<div><dt>${esc(m.slot)}</dt><dd>${esc(m.title)}</dd></div>`).join('')}</dl></section>`).join('');
+    const groceries=week.groceries.map(g=>`<section class="group"><h2>${esc(g.name)}</h2><ul>${g.items.map(item=>`<li><span class="box"></span>${esc(scaleText(item,state.people))}</li>`).join('')}</ul></section>`).join('');
+    const extraOn=number===3&&localStorage.getItem('seasonka-week3-day15-independent')==='1';
+    const extra=extraOn&&week.optionalDay15Groceries?.length?`<section class="group"><h2>Если начинаешь с третьей недели · обед дня 15</h2><ul>${week.optionalDay15Groceries.map(item=>`<li><span class="box"></span>${esc(scaleText(item,state.people))}</li>`).join('')}</ul></section>`:'';
+    const page=`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><style>
+      *{box-sizing:border-box}body{font:15px/1.5 system-ui,-apple-system,Arial,sans-serif;color:#253126;max-width:850px;margin:0 auto;padding:24px;background:white}
+      h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:17px;margin:0 0 9px}.meta{color:#59645a;margin:0 0 26px}.eyebrow{letter-spacing:.13em;text-transform:uppercase;color:#658245;font-size:11px;font-weight:700}
+      .toolbar{display:flex;gap:12px;align-items:center;margin-bottom:22px}.toolbar button{background:#4b663c;color:white;border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}.toolbar span{color:#59645a;font-size:13px}
+      .sheet{margin:22px 0 34px}.sheet>h2{font-size:23px;border-bottom:2px solid #cbd9ae;padding-bottom:8px;margin-bottom:15px}
+      .day{padding:10px 0;border-bottom:1px solid #dce3d6;break-inside:avoid}.day h2{margin:0 0 7px}dl{margin:0}dl div{display:grid;grid-template-columns:80px 1fr;gap:10px;padding:2px 0}dt{color:#667168}dd{margin:0}
+      .group{break-inside:avoid;margin:0 0 18px}.group h2{border-bottom:1px solid #dce3d6;padding-bottom:4px}ul{margin:0;padding:0;list-style:none;columns:2;column-gap:28px}li{break-inside:avoid;margin:0 0 5px;display:flex;gap:8px}.box{display:inline-block;width:12px;height:12px;min-width:12px;border:1px solid #8e9d88;margin-top:4px;border-radius:2px}
+      .note{font-size:12px;color:#59645a;margin:10px 0 0}
+      @media(max-width:650px){body{padding:18px}ul{columns:1}h1{font-size:25px}.toolbar{display:block}.toolbar span{display:block;margin-top:8px}}
+      @media print{@page{size:A4;margin:15mm}body{padding:0;max-width:none;font-size:11pt;print-color-adjust:exact}.toolbar{display:none}.sheet{margin:20px 0}.sheet.shopping{break-before:page}ul{columns:2}.day{padding:7px 0}}
+    </style></head><body><div class="toolbar"><button onclick="window.print()">Сохранить как PDF / распечатать</button><span>В окне печати выбери «Сохранить как PDF».</span></div>
+    <p class="eyebrow">Soft &amp; Super Power 2026</p><h1>${esc(title)}</h1><p class="meta">${formatCalories(state.calorieTarget)} ккал в день на человека · ${state.people} ${peopleWord(state.people)} · количества пересчитаны и округлены до целых</p>
+    <section class="sheet"><h2>Меню недели</h2>${menu}</section>
+    <section class="sheet shopping"><h2>Список покупок</h2><p class="note">Молочные продукты можно заменить на аналоги на растительной основе. Продукты для заготовок следующей недели ищи в списке покупок следующей недели.</p>${groceries}${extra}</section>
+    </body></html>`;
+    const printWindow=window.open('','_blank');
+    if(!printWindow){alert('Разреши открытие вкладки, чтобы сохранить меню.');return}
+    printWindow.document.open();
+    printWindow.document.write(page);
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.setTimeout(()=>printWindow.print(),350);
+  }
+  $('#saveWeekMenu').onclick=saveWeekMenu;
   peopleSelect.onchange=()=>{state.people=+peopleSelect.value;render()};
   $('#recipeSearch').oninput=e=>{state.query=e.target.value;renderRecipes()};
   $('#toggleRecipes').onclick=()=>{state.expanded=!state.expanded;$('#toggleRecipes').textContent=state.expanded?'Свернуть все':'Развернуть все';renderRecipes()};

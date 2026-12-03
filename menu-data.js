@@ -4473,3 +4473,166 @@ window.applyCulinaryAudit();
     'готовая морковь по-корейски — около 90 г из ужина дня 16'
   ];
 })();
+
+/* Final review of the hand-off between weeks and days 15–21. */
+;(() => {
+  const w=window.MENU_DATA.weeks;
+  const meal=(day,slot)=>w[String(Math.ceil(day/7))].days[(day-1)%7].meals.find(m=>m.slot===slot);
+  const swap=(group,oldText,newText)=>{
+    const entry=group.items.find(x=>x===oldText);
+    if(!entry)throw Error('Missing grocery entry: '+oldText);
+    group.items[group.items.indexOf(entry)]=newText;
+  };
+  const group=(week,name)=>w[String(week)].groceries.find(g=>g.name===name);
+
+  // These are preparation instructions, not additions to the preceding week's shopping list.
+  for(const [previous,next] of [[1,2],[2,3]]){
+    const source=w[String(previous)].endPrepBlock;
+    const destination=w[String(next)].prepBlocks[0];
+    destination.title=source.title;
+    destination.items=source.items.map(item=>({...item}));
+    w[String(next)].weekStartPrep={
+      title:source.title,
+      items:source.items.filter(item=>item.style!=='HEADING_4').map(item=>item.text.replace(/^\d+\.\s*/,'')),
+    };
+  }
+
+  const day15=meal(15,'Завтрак');
+  day15.steps=[
+    'Смешать овсяные хлопья со скиром и оставить на 10 минут, чтобы хлопья набухли. Яблоко нарезать и добавить к скиру.',
+    ...day15.steps.slice(0,3)
+  ];
+  const lunch15=meal(15,'Обед');
+  lunch15.ingredients=[
+    'готовый тофу с грибами и подливой — 1 порция из ужина дня 14',
+    'готовая гречка — 1 порция из ужина дня 14',
+    'готовый тушёный шпинат — 1 порция из ужина дня 14',
+    'кимчи — 50 г, купить для обеда дня 15'
+  ];
+
+  const lunch16=meal(16,'Обед');
+  lunch16.ingredients=[
+    'готовая курица с грибами в сметанном соусе — 1 порция из ужина дня 15',
+    'готовая перловка — около 200 г из ужина дня 15',
+    'маринованный дайкон — 50 г из заготовки вечера дня 14'
+  ];
+  // Make the sauce coat the chicken rather than remain watery.
+  const dinner15=meal(15,'Ужин');
+  dinner15.steps[2]=dinner15.steps[2].replace('Влить 60 мл воды или несолёного бульона','Влить 30 мл воды или несолёного бульона').replace('тушить 3–4 минуты без крышки','тушить без крышки 3–4 минуты, пока жидкость заметно не уварится');
+  dinner15.steps[3]=dinner15.steps[3].replace('прогреть 1–2 минуты, не доводя до кипения','прогреть 1–2 минуты, не доводя до кипения; соус должен обволакивать курицу и грибы');
+  dinner15.ingredients=dinner15.ingredients.map(x=>x.startsWith('вода или несолёный бульон — 60 мл')?'вода или несолёный бульон — 30 мл':x);
+
+  // The chicken cutlets and buckwheat for days 16–17 are made on evening 14.
+  const prep14=w['3'].prepBlocks[0];
+  prep14.title='Вечер дня 14 · заготовки на дни 15–17';
+  prep14.items.push(
+    {style:'HEADING_4',text:'Ужин дня 16 и обед дня 17'},
+    {style:'NORMAL',text:'5. Гречку 180 г промыть, залить водой в пропорции 1:2 и сварить под крышкой 12–15 минут. Оставить на 10 минут и разделить на две порции. Полностью остудить: порцию на день 16 убрать в холодильник, порцию на день 17 — в морозилку. Вечером дня 16 переложить замороженную порцию в холодильник.',id:'prep-w3-cutlet-buckwheat'},
+    {style:'NORMAL',text:'6. Фарш из куриного бедра 300 г смешать с яйцом 1 шт., мелко натёртым луком 40 г и овсяными хлопьями 20 г, посолить и поперчить. Если фарш плотный, понемногу добавить до 20 мл холодной воды; жидкому фаршу вода не нужна. Оставить на 10 минут, сформовать две котлеты. Обжарить на 4 г масла по 3–4 минуты с каждой стороны, накрыть и готовить ещё 7–9 минут до полной готовности. Остудить: котлету на день 16 убрать в холодильник, на день 17 — в морозилку. Вечером дня 16 переложить замороженную котлету в холодильник.',id:'prep-w3-cutlets'}
+  );
+  prep14.items.push(
+    {style:'HEADING_4',text:'Завтрак дня 17'},
+    {style:'NORMAL',text:'7. Тыкву 150 г нарезать кубиками и запечь до мягкости при 200 °C примерно 20–25 минут. Быстро остудить и заморозить для каши дня 17; вечером дня 16 переложить в холодильник.',id:'prep-w3-pumpkin-17'}
+  );
+  w['2'].endPrepBlock.items=prep14.items.map(x=>({...x}));
+  w['2'].endPrepBlock.title=prep14.title;
+  w['3'].weekStartPrep.title=prep14.title;
+  w['3'].weekStartPrep.items=prep14.items.filter(x=>x.style!=='HEADING_4').map(x=>x.text.replace(/^\d+\.\s*/,''));
+  const dinner16=meal(16,'Ужин');
+  dinner16.ingredients=dinner16.ingredients.map(x=>x.startsWith('фарш из куриного бедра —')?'готовая котлета из куриного бедра — 1 шт. из заготовки вечера дня 14':x.startsWith('гречка —')?'готовая гречка — 1 порция из заготовки вечера дня 14':x);
+  dinner16.ingredients=dinner16.ingredients.filter(x=>!x.startsWith('яйцо —')&&!x.startsWith('лук —')&&!x.startsWith('овсяные хлопья —')&&!x.startsWith('холодная вода или')&&!x.startsWith('молотый кориандр —')&&x!=='растительное масло — 8 г');
+  dinner16.ingredients.push('растительное масло — 4 г для моркови','молотый кориандр — 1 г, по вкусу');
+  dinner16.steps=[
+    'Котлету и гречку из заготовки вечера дня 14 разогреть до горячего состояния.',
+    dinner16.steps[3],
+    'Готовую морковь разделить на две порции примерно по 90 г. Одну подать к ужину, вторую охладить и убрать отдельно для обеда дня 17. Вечером переложить замороженную котлету и гречку в холодильник для обеда дня 17.'
+  ];
+  dinner16.prepSources=[
+    {id:'prep-w3-cutlets',label:'Котлеты приготовлены вечером дня 14'},
+    {id:'prep-w3-cutlet-buckwheat',label:'Гречка сварена вечером дня 14'}
+  ];
+  w['3'].days[1].tomorrowPrep.items=[
+    'Морковь по-корейски около 90 г хранить отдельно и подать холодной.',
+    'Замороженную котлету и порцию гречки переложить в холодильник для обеда дня 17.',
+    'Если креветки заморожены, переложить 300 г на нижнюю полку холодильника.'
+  ];
+
+  const breakfast17=meal(17,'Завтрак');
+  breakfast17.steps[0]='Пшено несколько раз промыть горячей водой. Взять заранее запечённую или замороженную тыкву 150 г и нарезать кубиками не крупнее 1 см. Залить пшено водой, добавить тыкву, довести до слабого кипения и варить под крышкой 20–25 минут, помешивая.';
+  const dinner17=meal(17,'Ужин');
+  dinner17.steps[0]='Кимчи-стайл взять из утренней заготовки дня 17. Рисовую лапшу 180 г приготовить по инструкции на упаковке. Половину использовать для ужина; вторую половину промыть, тщательно остудить и убрать отдельно для обеда дня 18.';
+  dinner17.ingredients=dinner17.ingredients.filter(x=>!['пекинская капуста — 200 г','зелёный лук — 15 г','хлопья чили — 0,5 г, по желанию'].includes(x));
+  dinner17.ingredients.push('готовая кимчи-стайл — 200 г из утренней заготовки дня 17');
+  dinner17.prepSources=[{id:'prep-w3-day17-kimchi',label:'Кимчи-стайл приготовлена утром дня 17'}];
+
+  const breakfast18=meal(18,'Завтрак');
+  breakfast18.title=breakfast18.title.replace('яблоком','мандаринами');
+  breakfast18.ingredients=breakfast18.ingredients.map(x=>x==='яблоко — 150 г'?'мандарины — 150 г':x);
+  breakfast18.steps=[
+    'Смешать овсяные хлопья со скиром и оставить на 10 минут, чтобы они набухли. Мандарины очистить и добавить к скиру.',
+    ...breakfast18.steps.slice(0,2)
+  ];
+  swap(group(3,'Овощи, фрукты и зелень'),'Мандарины — 100 г','Мандарины — 250 г');
+  swap(group(3,'Овощи, фрукты и зелень'),'Яблоки — 900 г','Яблоки — 750 г');
+  const lunch18=meal(18,'Обед');
+  lunch18.ingredients=[
+    'готовые креветки с бок-чоем, морковью и соусом — 1 порция из ужина дня 17',
+    'готовая рисовая лапша — 1 порция из ужина дня 17',
+    'готовая кимчи-стайл — 100 г из утренней заготовки дня 17'
+  ];
+  lunch18.steps[1]='К кимчи-стайл добавить свеженарезанный зелёный лук из заготовки дня 17 и подать рядом.';
+  const lunch19=meal(19,'Обед');
+  lunch19.ingredients=[
+    'готовая свиная корейка — 1 порция из ужина дня 18',
+    'запечённые репа, морковь и лук — 1 порция из ужина дня 18',
+    'готовый бурый рис — 1 порция из ужина дня 18',
+    'огурцы — 100 г',
+    'зелёный лук — 8 г',
+    'рисовый уксус — 5 мл',
+    'кунжут — 3 г',
+    'соевый соус — 4 мл'
+  ];
+  const breakfast19=meal(19,'Завтрак');
+  breakfast19.steps[1]='Смешать овсяные хлопья со скиром и оставить на 10 минут для набухания. Добавить подготовленный чиа-пудинг, очищенный мандарин и нарезанное яблоко.';
+  const breakfast20=meal(20,'Завтрак');
+  breakfast20.steps.unshift('Смешать овсяные хлопья со скиром и оставить на 10 минут, чтобы они набухли. Яблоко добавить перед подачей.');
+  breakfast20.steps[breakfast20.steps.length-1]='Оладьи с йогуртом и ягодами можно съесть позже в тот же день как перекус: это часть запланированного завтрака, дополнительные продукты не нужны.';
+  const lunch20=meal(20,'Обед');
+  lunch20.ingredients=[
+    'готовая картофельная запеканка с говядиной и грибами — 1 порция из ужина дня 19',
+    'пекинская капуста — 100 г',
+    'зелёный лук — 8 г',
+    'рисовый уксус — 4 мл',
+    'кунжут — 2 г'
+  ];
+  const lunch21=meal(21,'Обед');
+  lunch21.ingredients=[
+    'готовая треска — 1 порция из ужина дня 20',
+    'запечённый батат с луком — 1 порция из ужина дня 20',
+    'готовый шпинат-намуль — 1 порция из ужина дня 20',
+    'лимонный сок — 5 мл'
+  ];
+  const dinner20=meal(20,'Ужин');
+  dinner20.ingredients=dinner20.ingredients.map(x=>x==='батат для обеда дня 21 — 380 г'?'батат — 380 г (заготовка к обеду дня 21)':x);
+  dinner20.steps[1]='Для обеда дня 21 заранее запечь батат: нарезать небольшими дольками, лук — перьями. Выложить в форму рядом, сбрызнуть маслом и запекать при 200 °C 20 минут.';
+  for(const d of [14,15,18,20,21]){
+    const m=meal(d,'Завтрак');
+    if(m.ingredients.some(x=>x.startsWith('овсяные хлопья —')) && !m.steps[0].toLowerCase().includes('хлопь')){
+      m.steps.unshift('Смешать овсяные хлопья со скиром и оставить на 10 минут, чтобы они набухли.');
+    }
+  }
+  const breakfast21=meal(21,'Завтрак');
+  breakfast21.steps[breakfast21.steps.length-1]='К хлопьям со скиром добавить нарезанное яблоко.';
+  meal(14,'Завтрак').image='photo-day14-mixed-skyr.png';
+  breakfast19.image='photo-day19-mixed-skyr.png';
+  breakfast20.image='photo-day20-mixed-skyr.png';
+  meal(14,'Ужин').image='photo-tofu-wilted-spinach.png';
+  lunch15.image='photo-tofu-wilted-spinach.png';
+  day15.image='photo-day15-mixed-skyr.png';
+  dinner15.image='photo-day15-thick-sauce.png';
+  lunch16.image='photo-day15-thick-sauce.png';
+  breakfast18.image='photo-day18-mandarin-skyr.png';
+  meal(18,'Ужин').image='photo-day18-roasted-onion.png';
+  lunch19.image='photo-day18-roasted-onion.png';
+  breakfast21.image='photo-day21-tuna-cucumber.png';
+})();

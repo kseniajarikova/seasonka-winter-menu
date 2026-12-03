@@ -322,3 +322,8 @@ footer>a:last-child{color:var(--purple)}
 .independent-toggle{display:flex;align-items:center;gap:9px;font-weight:700;font-size:13px;cursor:pointer}
 .independent-toggle input,.independent-items input{accent-color:var(--olive)}
 .independent-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:5px 12px;margin-top:14px}
+.save-menu-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:1200px;margin:0 auto 24px;padding:0 24px}
+.save-menu-bar button{border:0;border-radius:12px;background:#354f31;color:#fff;font:inherit;font-weight:700;padding:13px 20px;cursor:pointer}
+.save-menu-bar button:hover,.save-menu-bar button:focus-visible{background:#283e27}
+.save-menu-bar span{font-size:14px;line-height:1.4;color:#626b5e}
+@media(max-width:600px){.save-menu-bar{padding:0 18px}.save-menu-bar button{width:100%}}
