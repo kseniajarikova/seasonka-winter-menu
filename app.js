@@ -14,7 +14,7 @@
   const peopleSelect=$('#peopleSelect');
   const fractions={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3};
   const choiceKey=week=>`seasonka-choice-${week}`;
-  const peopleWord=n=>n===1?'человека':n>=2&&n<=4?'человека':'человек';
+  const peopleWord=n=>n===1?'человек':n>=2&&n<=4?'человека':'человек';
   const plural=(n,one,few,many)=>{const m10=n%10,m100=n%100;return m100>=11&&m100<=14?many:m10===1?one:m10>=2&&m10<=4?few:many};
   function splitIngredient(text){return String(text).split(/;\s*/).flatMap(part=>part.split(/,\s+(?=[\p{L}][^,;]{0,55}(?:—\s*\d|\d+(?:[.,]\d+)?\s*(?:г|мл|кг|шт\.?|ст\.?\s*л|ч\.?\s*л)))/u)).map(x=>x.trim()).filter(Boolean)}
   const checkedKey=(week,people)=>`seasonka-week-${week}-people-${people}`;
