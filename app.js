@@ -387,9 +387,9 @@
     </body></html>`;
     const printWindow=window.open('','_blank');
     if(!printWindow){alert('Разреши открытие вкладки, чтобы сохранить меню.');return}
-    // Register before document.close(): the load event can fire synchronously on fast devices.
-    printWindow.addEventListener('load',()=>printWindow.requestAnimationFrame(()=>printWindow.requestAnimationFrame(()=>printWindow.print())),{once:true});
     printWindow.document.open();
+    // Register after document.open(), which clears existing listeners, and before document.close().
+    printWindow.addEventListener('load',()=>printWindow.requestAnimationFrame(()=>printWindow.requestAnimationFrame(()=>printWindow.print())),{once:true});
     printWindow.document.write(page);
     printWindow.document.close();
     printWindow.focus();
