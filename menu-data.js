@@ -4651,7 +4651,7 @@ window.applyCulinaryAudit();
 
   const lunch3=meal(3,'Обед');
   lunch3.ingredients=lunch3.ingredients.filter(item=>!(/^(?:готовая белая фасоль|готовый шпинат|лук — около 40 г готового)/.test(item)));
-  lunch3.ingredients.splice(2,0,'готовый соус из фасоли, шпината и лука — 1 порция из ужина дня 2');
+  lunch3.ingredients.splice(2,0,'готовый фасолевый соус со шпинатом и луком — 1 порция из ужина дня 2');
   delete lunch3.ingredientSections;
 
   const lunch5=meal(5,'Обед');
