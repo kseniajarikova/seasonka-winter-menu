@@ -4678,6 +4678,13 @@ window.applyCulinaryAudit();
     dinner17.ingredients.splice(last,1);
   }
 
+  const lunch10=meal(10,'Обед');
+  lunch10.ingredients=lunch10.ingredients.map(item=>item.startsWith('готовые говяжьи тефтели — примерно 2 штуки,')?'готовые говяжьи тефтели — около 150 г (примерно 2 штуки)':item);
+  const lunch18=meal(18,'Обед');
+  lunch18.ingredients=lunch18.ingredients.map(item=>item.startsWith('готовые креветки с бок-чоем, морковью')?'готовые креветки с бок-чоем и морковью в соусе — 1 порция из ужина дня 17':item);
+  const lunch19=meal(19,'Обед');
+  lunch19.ingredients=lunch19.ingredients.map(item=>item.startsWith('запечённые репа, морковь и лук')?'запечённая репа с морковью и луком — 1 порция из ужина дня 18':item);
+
   replace(vegetables(1),'Дайкон —','Дайкон — около 115 г для банчанов');
   replace(vegetables(1),'Морковь —','Морковь — около 280 г (180 г для блюд, 100 г для моркови по-корейски)');
   replace(vegetables(1),'Шампиньоны —','Шампиньоны — около 530 г (380 г для блюд, 150 г для грибного банчана)');
