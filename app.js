@@ -19,6 +19,36 @@
   function splitIngredient(text){return String(text).split(/;\s*/).flatMap(part=>part.split(/,\s+(?=[\p{L}][^,;]{0,55}(?:—\s*\d|\d+(?:[.,]\d+)?\s*(?:г|мл|кг|шт\.?|ст\.?\s*л|ч\.?\s*л)))/u)).map(x=>x.trim()).filter(Boolean)}
   const checkedKey=(week,people)=>`seasonka-week-${week}-people-${people}`;
   const selectionKey=(week,people)=>`seasonka-selected-${week}-people-${people}`;
+  function migrateIngredientChoices(){
+    const migrationKey='seasonka-ingredient-audit-v1';
+    if(localStorage.getItem(migrationKey))return;
+    const remap={
+      '1-1-1':i=>i<6?i:i<12?null:i-6,
+      '1-2-1':i=>i<2?i:i<5?2:i-2,
+      '1-4-1':i=>i===15?null:i,
+      '2-1-1':i=>i<2?i:i<6?null:i-4,
+      '3-2-2':i=>i<12?i:i<14?null:i-2
+    };
+    const move=record=>{
+      const updated={};
+      Object.entries(record||{}).forEach(([key,value])=>{
+        const match=key.match(/^(\d+-\d+-\d+)-(\d+)-(\d+)(.*)$/);
+        if(!match||!remap[match[1]]){updated[key]=value;return}
+        const next=remap[match[1]](+match[2]);
+        if(next!==null)updated[`${match[1]}-${next}-${match[3]}${match[4]}`]=value;
+      });
+      return updated;
+    };
+    for(let week=1;week<=3;week++){
+      const key=choiceKey(week),choice=loadJSON(key,null);
+      if(choice){choice.ingredients=move(choice.ingredients);choice.excluded=move(choice.excluded);localStorage.setItem(key,JSON.stringify(choice))}
+      for(let people=1;people<=4;people++){
+        const selectedKey=selectionKey(week,people),selected=loadJSON(selectedKey,null);
+        if(selected)localStorage.setItem(selectedKey,JSON.stringify(move(selected)));
+      }
+    }
+    localStorage.setItem(migrationKey,'1');
+  }
   function readCalorieProfile(){
     try{return JSON.parse(localStorage.getItem(calorieStorageKey)||'null')}catch{return null}
   }
@@ -94,6 +124,7 @@
     };
   }
   const savedProfile=readCalorieProfile();
+  migrateIngredientChoices();
   if(savedProfile&&savedProfile.target){state.calorieProfile=savedProfile;state.calorieTarget=Number(savedProfile.target);state.calorieFactor=state.calorieTarget/CALORIE_BASE}
   function renderSwitch(){
     const availableWeeks=oneWeekMode?[1]:Object.keys(data.weeks).map(Number);
@@ -107,7 +138,6 @@
     setText('.hero-copy>p:not(.eyebrow)','Рецепты, покупки и заготовки на первую неделю.');
     setText('#introTitle','Твой план на первую неделю');
     setText('.intro-heading>p:last-child','Рассчитай калораж, а затем пользуйся первой неделей: книга сама пересчитает продукты, порции и покупки.');
-    setText('.intro-context summary','О первой неделе и корейских акцентах');
   }
   function renderIntro(){
     const w=current(),days=w.days.length,total=w.days.reduce((a,d)=>a+d.meals.length,0);
@@ -223,6 +253,10 @@
       meal.ingredients.forEach((item,ii)=>splitIngredient(item).forEach((part,si)=>{
         const id=`${ingredientId(di,mi,ii)}-${si}`,selected=(recipeSelected&&!choice.excluded[id])||!!choice.ingredients[id];
         if(!selected)return;
+        // Components already cooked in a previous meal or prep block belong to
+        // that meal's shopping list, not to a second shopping entry here.
+        const name=part.split(/[—–]/)[0].trim();
+        if(/(?:^|\s)(?:готов\p{L}*|запечён\p{L}*|отварн\p{L}*|тушён\p{L}*|обжаренн\p{L}*|припущенн\p{L}*)(?=$|\s)/iu.test(name)||/^(?:маринованн\p{L}*\s+дайкон|морковь\s+по-корейски|каджи-намуль|кимчи-стайл|грибной\s+банчан)/iu.test(name)||/(?:из\s+(?:ужина|заготовки)|уже\s+(?:в|использован|добавлен))/iu.test(part))return;
         const shoppingItems=meal.shoppingComponents?.[ii]&&si===0?meal.shoppingComponents[ii]:[part];
         shoppingItems.forEach((shoppingItem,ci)=>out.push({
           id:shoppingItems.length===1?id:`${id}-prep-${ci}`,
@@ -275,21 +309,6 @@
     $('#prepBlocks').innerHTML=mainBlocks+dailyBlock;
   }
   function renderEntries(entries){return entries.map(x=>x.style.startsWith('HEADING')?`<h4>${esc(x.text)}</h4>`:x.style==='SUBTITLE'?`<p class="front-subtitle">${esc(x.text)}</p>`:`<p>${esc(x.text)}</p>`).join('')}
-  function renderIntroContent(){
-    const entries=data.frontmatter||[],safetyStart=entries.findIndex(x=>x.style.startsWith('HEADING')&&x.text.includes('безопасност'));
-    const koreanStart=entries.findIndex(x=>x.style.startsWith('HEADING')&&x.text.includes('Корейская кухня'));
-    const howtoStart=entries.findIndex(x=>x.style.startsWith('HEADING')&&x.text.includes('Как пользоваться'));
-    const howtoEnd=entries.findIndex((x,i)=>i>howtoStart&&x.style.startsWith('HEADING'));
-    const koreanEnd=howtoStart;
-    const safetyEnd=entries.findIndex((x,i)=>i>safetyStart&&x.style.startsWith('HEADING'));
-    const safety=entries.slice(safetyStart,safetyEnd<0?entries.length:safetyEnd);
-    const rest=entries.filter((_,i)=>![0,1].includes(i)&&!(i>=safetyStart&&(safetyEnd<0||i<safetyEnd))&&!(i>=koreanStart&&i<koreanEnd)&&!(i>=howtoStart&&(howtoEnd<0||i<howtoEnd)));
-    $('#introContent').innerHTML=renderEntries(entries.slice(koreanStart,howtoStart));
-    $('#howtoContent').innerHTML=renderEntries(entries.slice(howtoStart,howtoEnd<0?entries.length:howtoEnd));
-    $('#frontmatterContent').innerHTML=renderEntries(rest);
-    $('#safetyContent').innerHTML=renderEntries(safety.filter(x=>x.style!=='TITLE'&&x.style!=='SUBTITLE'));
-    const sourceLink=$('#sourceLink');if(sourceLink)sourceLink.href=data.source||'#'
-  }
   function renderView(){
     $$('.view').forEach(v=>v.classList.toggle('active',v.id===state.view));
     $$('.view-tab').forEach(v=>{v.classList.toggle('active',v.dataset.view===state.view);v.setAttribute('aria-pressed',v.dataset.view===state.view)});
@@ -315,7 +334,7 @@
       target.scrollIntoView({behavior:'smooth',block:'center'});
     })
   }
-  function render(){renderEditionCopy();renderCalorieCalculator();renderSwitch();renderIntro();renderMenu();renderRecipes();renderGroceries();renderPrep();renderIntroContent();renderView();bindPrepLinks()}
+  function render(){renderEditionCopy();renderCalorieCalculator();renderSwitch();renderIntro();renderMenu();renderRecipes();renderGroceries();renderPrep();renderView();bindPrepLinks()}
   $$('.view-tab').forEach(b=>b.onclick=()=>{state.view=b.dataset.view;renderView()});
   $$('.topnav a').forEach(a=>a.onclick=e=>{e.preventDefault();state.view=a.dataset.view;renderView();document.querySelector('#'+state.view).scrollIntoView({behavior:'smooth'})});
   $('#prepReturn').onclick=()=>{
@@ -337,7 +356,8 @@
   };
   function saveWeekMenu(){
     const week=current(),number=state.week;
-    const title=`Меню, заготовки и рецепты · неделя ${number} · Soft & Super Power`;
+    const title=`Меню, заготовки и рецепты · неделя ${number} · Soft / Super Power`;
+    const logoUrl=new URL('soft-super-power-logo.png',location.href).href;
     const menu=week.days.map((day,di)=>`<section class="day"><h2>${esc(/^День\s+\d+/i.test(day.name)?day.name:`День ${(number-1)*7+di+1} · ${day.name}`)}</h2><dl>${day.meals.map(m=>`<div><dt>${esc(m.slot)}</dt><dd>${esc(m.title)}</dd></div>`).join('')}</dl></section>`).join('');
     const prepBlock=block=>{
       if(!block?.items?.length)return '';
@@ -369,7 +389,7 @@
     const extra=extraOn&&week.optionalDay15Groceries?.length?`<section class="group"><h2>Если начинаешь с третьей недели · обед дня 15</h2><ul>${week.optionalDay15Groceries.map(item=>`<li><span class="box"></span>${esc(scaleText(item,state.people))}</li>`).join('')}</ul></section>`:'';
     const page=`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><style>
       *{box-sizing:border-box}body{font:15px/1.5 system-ui,-apple-system,Arial,sans-serif;color:#253126;max-width:850px;margin:0 auto;padding:24px;background:white}
-      h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:17px;margin:0 0 9px}.meta{color:#59645a;margin:0 0 26px}.eyebrow{letter-spacing:.13em;text-transform:uppercase;color:#658245;font-size:11px;font-weight:700}
+      h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:17px;margin:0 0 9px}.meta{color:#59645a;margin:0 0 26px}.eyebrow{letter-spacing:.13em;text-transform:uppercase;color:#658245;font-size:11px;font-weight:700}.pdf-logo{width:215px;max-width:100%;height:auto;display:block;margin:0 0 18px}
       .toolbar{display:flex;gap:12px;align-items:center;margin-bottom:22px}.toolbar button{background:#4b663c;color:white;border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}.toolbar span{color:#59645a;font-size:13px}
       .sheet{margin:22px 0 34px}.sheet>h2{font-size:23px;border-bottom:2px solid #cbd9ae;padding-bottom:8px;margin-bottom:15px}
       .day{padding:10px 0;border-bottom:1px solid #dce3d6;break-inside:avoid}.day h2{margin:0 0 7px}dl{margin:0}dl div{display:grid;grid-template-columns:80px 1fr;gap:10px;padding:2px 0}dt{color:#667168}dd{margin:0}
@@ -379,7 +399,7 @@
       @media(max-width:650px){body{padding:18px}.shopping ul{columns:1}h1{font-size:25px}.toolbar{display:block}.toolbar span{display:block;margin-top:8px}}
       @media print{@page{size:A4;margin:15mm}body{padding:0;max-width:none;font-size:10pt;print-color-adjust:exact}.toolbar{display:none}.sheet{margin:20px 0}.sheet>h2{break-after:avoid}.sheet.shopping{break-before:page}.shopping ul{columns:2}.day{padding:7px 0}.recipe{break-inside:auto}.recipe h4,.recipe h5,.prep-group h3,.prep-group h4{break-after:avoid}li{orphans:2;widows:2}}
     </style></head><body><div class="toolbar"><button onclick="window.print()">Сохранить как PDF / распечатать</button><span>В окне печати выбери «Сохранить как PDF».</span></div>
-    <p class="eyebrow">Soft &amp; Super Power 2026</p><h1>${esc(title)}</h1><p class="meta">${formatCalories(state.calorieTarget)} ккал в день на человека · ${state.people} ${peopleWord(state.people)} · количества пересчитаны и округлены до целых</p>
+    <img class="pdf-logo" src="${esc(logoUrl)}" alt="Soft / Super Power"><p class="eyebrow">#sekta · Soft / Super Power 2026 · Неделя ${number}</p><h1>${esc(title)}</h1><p class="meta">${formatCalories(state.calorieTarget)} ккал в день на человека · ${state.people} ${peopleWord(state.people)} · количества пересчитаны и округлены до целых</p>
     <section class="sheet"><h2>Меню недели</h2>${menu}</section>
     <section class="sheet prep"><h2>Заготовки</h2>${prep}</section>
     <section class="sheet recipes"><h2>Рецепты недели</h2>${recipes}</section>

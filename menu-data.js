@@ -2903,6 +2903,8 @@ window.MENU_DATA = {
   });
 })();
 
+
+
 /* Culinary audit: juicier proteins, reliable techniques and complete prep provenance. */
 window.applyCulinaryAudit=()=>{
   const data=window.MENU_DATA,weeks=data.weeks;
@@ -4635,4 +4637,54 @@ window.applyCulinaryAudit();
   meal(18,'Ужин').image='photo-day18-roasted-onion.png';
   lunch19.image='photo-day18-roasted-onion.png';
   breakfast21.image='photo-day21-tuna-cucumber.png';
+})();
+
+/* Keep carried-over meals distinct from ingredients used to cook them. */
+(()=>{
+  const weeks=window.MENU_DATA.weeks;
+  const meal=(day,slot)=>weeks[Math.ceil(day/7)].days[(day-1)%7].meals.find(item=>item.slot===slot);
+  const vegetables=week=>weeks[week].groceries.find(group=>group.name==='Овощи, фрукты и зелень').items;
+  const replace=(items,prefix,value)=>{const index=items.findIndex(item=>item.startsWith(prefix));if(index<0)throw Error(`Не найден продукт: ${prefix}`);items[index]=value};
+
+  const lunch2=meal(2,'Обед');
+  lunch2.ingredients=lunch2.ingredients.filter(item=>!/, уже (?:в курице|использовано|добавлен)/.test(item));
+
+  const lunch3=meal(3,'Обед');
+  lunch3.ingredients=lunch3.ingredients.filter(item=>!(/^(?:готовая белая фасоль|готовый шпинат|лук — около 40 г готового)/.test(item)));
+  lunch3.ingredients.splice(2,0,'готовый соус из фасоли, шпината и лука — 1 порция из ужина дня 2');
+  delete lunch3.ingredientSections;
+
+  const lunch5=meal(5,'Обед');
+  lunch5.ingredients=lunch5.ingredients.filter(item=>!item.startsWith('оливковое масло — 1,5 мл'));
+  lunch5.ingredients=lunch5.ingredients.map(item=>item.startsWith('тофу обжаренный —')?item.replace('тофу обжаренный','готовый тофу'):
+    item.startsWith('бок-чой припущенный —')?item.replace('бок-чой припущенный','готовый бок-чой'):
+    item.startsWith('морковь обжаренная —')?item.replace('морковь обжаренная','готовая морковь'):
+    item.startsWith('шампиньоны обжаренные —')?item.replace('шампиньоны обжаренные','готовые шампиньоны'):
+    item==='шпинат — 60 г'?'готовый шпинат — 60 г':item==='эдамаме — 30 г'?'готовые эдамаме — 30 г':item);
+
+  const lunch9=meal(9,'Обед');
+  lunch9.ingredients=lunch9.ingredients.filter(item=>!(/^(?:чеснок|паприка|кунжут|оливковое масло) —/.test(item)));
+  lunch9.ingredients=lunch9.ingredients.map(item=>item.startsWith('брокколи — около 140 г готовой')?item.replace('брокколи — около 140 г готовой','готовая брокколи — около 140 г'):item);
+
+  const lunch4=meal(4,'Обед');
+  lunch4.ingredients=lunch4.ingredients.map(item=>item==='эдамаме — 50 г'?'готовые эдамаме — 50 г':item);
+  const lunch7=meal(7,'Обед');
+  lunch7.ingredients=lunch7.ingredients.map(item=>item==='зелёная фасоль — 200 г, готовая'?'готовая зелёная фасоль — 200 г':item);
+
+  const dinner17=meal(17,'Ужин');
+  for(const item of ['чеснок — 3 г','рисовый уксус — 5 мл']){
+    const last=dinner17.ingredients.lastIndexOf(item);
+    if(last<0)throw Error(`Не найден дубль: ${item}`);
+    dinner17.ingredients.splice(last,1);
+  }
+
+  replace(vegetables(1),'Дайкон —','Дайкон — около 115 г для банчанов');
+  replace(vegetables(1),'Морковь —','Морковь — около 280 г (180 г для блюд, 100 г для моркови по-корейски)');
+  replace(vegetables(1),'Шампиньоны —','Шампиньоны — около 530 г (380 г для блюд, 150 г для грибного банчана)');
+  replace(vegetables(1),'Пекинская капуста — около 620 г','Пекинская капуста — около 720 г (620 г для блюд, 100 г для кимчи-стайл)');
+  replace(vegetables(2),'Дайкон —','Дайкон — 300 г для маринованного банчана');
+  replace(vegetables(2),'Огурцы —','Огурцы — около 760 г (560 г для блюд, 200 г для огурцов по-корейски)');
+  replace(vegetables(3),'Дайкон —','Дайкон — 200 г для маринованного банчана');
+  replace(vegetables(3),'Морковь —','Морковь — 700 г (500 г для блюд, 200 г для моркови по-корейски)');
+  replace(vegetables(3),'Пекинская капуста —','Пекинская капуста — 400 г (200 г для салата, 200 г для кимчи-стайл)');
 })();
