@@ -337,8 +337,33 @@
   };
   function saveWeekMenu(){
     const week=current(),number=state.week;
-    const title=`Меню и покупки · неделя ${number} · Soft & Super Power`;
+    const title=`Меню, заготовки и рецепты · неделя ${number} · Soft & Super Power`;
     const menu=week.days.map((day,di)=>`<section class="day"><h2>${esc(/^День\s+\d+/i.test(day.name)?day.name:`День ${(number-1)*7+di+1} · ${day.name}`)}</h2><dl>${day.meals.map(m=>`<div><dt>${esc(m.slot)}</dt><dd>${esc(m.title)}</dd></div>`).join('')}</dl></section>`).join('');
+    const prepBlock=block=>{
+      if(!block?.items?.length)return '';
+      return `<section class="prep-group"><h3>${esc(block.title)}</h3>${block.items.map(item=>{
+        const content=typeof item==='string'?item:item.text;
+        return item.style?.startsWith('HEADING')?`<h4>${esc(content)}</h4>`:`<p>${esc(scaleText(content,state.people))}</p>`;
+      }).join('')}</section>`;
+    };
+    const timedPrep=prep=>prep?.items?.length?`<section class="prep-group"><h3>${esc(prep.title)}</h3><ol>${prep.items.map(item=>`<li>${esc(scaleText(item,state.people))}</li>`).join('')}</ol></section>`:'';
+    const prep=[...(week.prepBlocks||[]).map(prepBlock),
+      timedPrep(week.weekStartPrep),
+      ...week.days.flatMap(day=>[timedPrep(day.morningPrep),timedPrep(day.tomorrowPrep)]),
+      prepBlock(week.endPrepBlock)].filter(Boolean).join('');
+    const recipes=week.days.map((day,di)=>`<section class="recipe-day"><h3>${esc(day.name)}</h3>${day.meals.map(meal=>{
+      const sections=meal.ingredientSections;
+      let offset=0;
+      const ingredientList=items=>`<ul>${items.flatMap(item=>splitIngredient(item)).map(item=>`<li>${esc(scaleText(item,state.people))}</li>`).join('')}</ul>`;
+      const ingredients=sections?.length?sections.map(section=>{
+        const items=meal.ingredients.slice(offset,offset+section.count);offset+=section.count;
+        return `<h5>${esc(section.title)}</h5>${ingredientList(items)}`;
+      }).join('')+ingredientList(meal.ingredients.slice(offset)):ingredientList(meal.ingredients);
+      const portions=Math.round((meal.portionBase||1)*state.people*calorieMultiplier());
+      const sources=meal.source?`<p class="source">Готовая порция из ${esc(meal.source.label)}. Если заготовки нет, смотри рецепт указанного блюда.</p>`:'';
+      const prepSources=(meal.prepSources?.length?meal.prepSources:(meal.prepSource?[meal.prepSource]:[])).map(item=>`<p class="source">${esc(item.label)} — смотри раздел «Заготовки».</p>`).join('');
+      return `<article class="recipe"><h4>${esc(meal.slot)} · ${esc(meal.title)}</h4><p class="recipe-meta">${esc(meal.time||'')} · ${portions} ${plural(portions,'порция','порции','порций')}${meal.slot==='Ужин'?' (ужин + обед)':''}</p>${sources}${prepSources}<h5>Ингредиенты</h5>${ingredients}<h5>Приготовление</h5><ol>${(meal.steps||[]).map(step=>`<li>${esc(scaleText(step,state.people))}</li>`).join('')}</ol>${meal.notes?.length?`<div class="recipe-notes">${meal.notes.map(note=>`<p>${esc(scaleText(note,state.people))}</p>`).join('')}</div>`:''}</article>`;
+    }).join('')}</section>`).join('');
     const groceries=week.groceries.map(g=>`<section class="group"><h2>${esc(g.name)}</h2><ul>${g.items.map(item=>`<li><span class="box"></span>${esc(scaleText(item,state.people))}</li>`).join('')}</ul></section>`).join('');
     const extraOn=number===3&&localStorage.getItem('seasonka-week3-day15-independent')==='1';
     const extra=extraOn&&week.optionalDay15Groceries?.length?`<section class="group"><h2>Если начинаешь с третьей недели · обед дня 15</h2><ul>${week.optionalDay15Groceries.map(item=>`<li><span class="box"></span>${esc(scaleText(item,state.people))}</li>`).join('')}</ul></section>`:'';
@@ -348,22 +373,26 @@
       .toolbar{display:flex;gap:12px;align-items:center;margin-bottom:22px}.toolbar button{background:#4b663c;color:white;border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}.toolbar span{color:#59645a;font-size:13px}
       .sheet{margin:22px 0 34px}.sheet>h2{font-size:23px;border-bottom:2px solid #cbd9ae;padding-bottom:8px;margin-bottom:15px}
       .day{padding:10px 0;border-bottom:1px solid #dce3d6;break-inside:avoid}.day h2{margin:0 0 7px}dl{margin:0}dl div{display:grid;grid-template-columns:80px 1fr;gap:10px;padding:2px 0}dt{color:#667168}dd{margin:0}
-      .group{break-inside:avoid;margin:0 0 18px}.group h2{border-bottom:1px solid #dce3d6;padding-bottom:4px}ul{margin:0;padding:0;list-style:none;columns:2;column-gap:28px}li{break-inside:avoid;margin:0 0 5px;display:flex;gap:8px}.box{display:inline-block;width:12px;height:12px;min-width:12px;border:1px solid #8e9d88;margin-top:4px;border-radius:2px}
+      .prep-group,.recipe-day{margin:0 0 24px}.prep-group h3,.recipe-day h3{font-size:19px;margin:18px 0 8px;border-bottom:1px solid #dce3d6;padding-bottom:5px}.prep-group h4{font-size:15px;margin:13px 0 4px}.prep-group p{margin:4px 0 9px}.prep-group ol,.recipe ol{padding-left:24px}.prep-group li,.recipe li{margin:0 0 7px;break-inside:avoid}.recipe{margin:15px 0 23px;break-inside:auto}.recipe h4{font-size:16px;margin:0 0 4px;break-after:avoid}.recipe h5{font-size:14px;margin:10px 0 4px;break-after:avoid}.recipe-meta,.source{color:#59645a;font-size:13px;margin:3px 0 8px}.recipe ul{margin:0;padding-left:22px}.recipe-notes{border-left:2px solid #cbd9ae;padding-left:12px}.recipe-notes p{margin:6px 0}
+      .group{break-inside:avoid;margin:0 0 18px}.group h2{border-bottom:1px solid #dce3d6;padding-bottom:4px}.shopping ul{margin:0;padding:0;list-style:none;columns:2;column-gap:28px}.shopping li{break-inside:avoid;margin:0 0 5px;display:flex;gap:8px}.box{display:inline-block;width:12px;height:12px;min-width:12px;border:1px solid #8e9d88;margin-top:4px;border-radius:2px}
       .note{font-size:12px;color:#59645a;margin:10px 0 0}
-      @media(max-width:650px){body{padding:18px}ul{columns:1}h1{font-size:25px}.toolbar{display:block}.toolbar span{display:block;margin-top:8px}}
-      @media print{@page{size:A4;margin:15mm}body{padding:0;max-width:none;font-size:11pt;print-color-adjust:exact}.toolbar{display:none}.sheet{margin:20px 0}.sheet.shopping{break-before:page}ul{columns:2}.day{padding:7px 0}}
+      @media(max-width:650px){body{padding:18px}.shopping ul{columns:1}h1{font-size:25px}.toolbar{display:block}.toolbar span{display:block;margin-top:8px}}
+      @media print{@page{size:A4;margin:15mm}body{padding:0;max-width:none;font-size:10pt;print-color-adjust:exact}.toolbar{display:none}.sheet{margin:20px 0}.sheet>h2{break-after:avoid}.sheet.shopping{break-before:page}.shopping ul{columns:2}.day{padding:7px 0}.recipe{break-inside:auto}.recipe h4,.recipe h5,.prep-group h3,.prep-group h4{break-after:avoid}li{orphans:2;widows:2}}
     </style></head><body><div class="toolbar"><button onclick="window.print()">Сохранить как PDF / распечатать</button><span>В окне печати выбери «Сохранить как PDF».</span></div>
     <p class="eyebrow">Soft &amp; Super Power 2026</p><h1>${esc(title)}</h1><p class="meta">${formatCalories(state.calorieTarget)} ккал в день на человека · ${state.people} ${peopleWord(state.people)} · количества пересчитаны и округлены до целых</p>
     <section class="sheet"><h2>Меню недели</h2>${menu}</section>
+    <section class="sheet prep"><h2>Заготовки</h2>${prep}</section>
+    <section class="sheet recipes"><h2>Рецепты недели</h2>${recipes}</section>
     <section class="sheet shopping"><h2>Список покупок</h2><p class="note">Молочные продукты можно заменить на аналоги на растительной основе.${number<3?' Продукты для заготовок следующей недели ищи в списке покупок следующей недели.':''}</p>${groceries}${extra}</section>
     </body></html>`;
     const printWindow=window.open('','_blank');
     if(!printWindow){alert('Разреши открытие вкладки, чтобы сохранить меню.');return}
+    // Register before document.close(): the load event can fire synchronously on fast devices.
+    printWindow.addEventListener('load',()=>printWindow.requestAnimationFrame(()=>printWindow.requestAnimationFrame(()=>printWindow.print())),{once:true});
     printWindow.document.open();
     printWindow.document.write(page);
     printWindow.document.close();
     printWindow.focus();
-    printWindow.setTimeout(()=>printWindow.print(),350);
   }
   $('#saveWeekMenu').onclick=saveWeekMenu;
   peopleSelect.onchange=()=>{state.people=+peopleSelect.value;render()};
