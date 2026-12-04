@@ -401,9 +401,9 @@
     </style></head><body><div class="toolbar"><button onclick="window.print()">Сохранить как PDF / распечатать</button><span>В окне печати выбери «Сохранить как PDF».</span></div>
     <img class="pdf-logo" src="${esc(logoUrl)}" alt="Soft / Super Power"><p class="eyebrow">#sekta · Soft / Super Power 2026 · Неделя ${number}</p><h1>${esc(title)}</h1><p class="meta">${formatCalories(state.calorieTarget)} ккал в день на человека · ${state.people} ${peopleWord(state.people)} · количества пересчитаны и округлены до целых</p>
     <section class="sheet"><h2>Меню недели</h2>${menu}</section>
+    <section class="sheet shopping"><h2>Список покупок</h2><p class="note">Молочные продукты можно заменить на аналоги на растительной основе.${number<3?' Продукты для заготовок следующей недели ищи в списке покупок следующей недели.':''}</p>${groceries}${extra}</section>
     <section class="sheet prep"><h2>Заготовки</h2>${prep}</section>
     <section class="sheet recipes"><h2>Рецепты недели</h2>${recipes}</section>
-    <section class="sheet shopping"><h2>Список покупок</h2><p class="note">Молочные продукты можно заменить на аналоги на растительной основе.${number<3?' Продукты для заготовок следующей недели ищи в списке покупок следующей недели.':''}</p>${groceries}${extra}</section>
     </body></html>`;
     const printWindow=window.open('','_blank');
     if(!printWindow){alert('Разреши открытие вкладки, чтобы сохранить меню.');return}
