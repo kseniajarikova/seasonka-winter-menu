@@ -367,8 +367,16 @@
       }).join('')}</section>`;
     };
     const timedPrep=prep=>prep?.items?.length?`<section class="prep-group"><h3>${esc(prep.title)}</h3><ol>${prep.items.map(item=>`<li>${esc(scaleText(item,state.people))}</li>`).join('')}</ol></section>`:'';
+    // The opening checklist sometimes mirrors the full prep block already printed above.
+    const startPrep=week.weekStartPrep;
+    const normalizePrepStep=text=>String(text).replace(/^\s*\d+\.\s*/,'').trim();
+    const startPrepIsDuplicate=!!startPrep?.items?.length&&(week.prepBlocks||[]).some(block=>{
+      if(block.title!==startPrep.title)return false;
+      const detailedSteps=(block.items||[]).filter(item=>!item.style?.startsWith('HEADING')).map(item=>normalizePrepStep(typeof item==='string'?item:item.text));
+      return detailedSteps.length===startPrep.items.length&&detailedSteps.every((step,i)=>step===normalizePrepStep(startPrep.items[i]));
+    });
     const prep=[...(week.prepBlocks||[]).map(prepBlock),
-      timedPrep(week.weekStartPrep),
+      startPrepIsDuplicate?'':timedPrep(startPrep),
       ...week.days.flatMap(day=>[timedPrep(day.morningPrep),timedPrep(day.tomorrowPrep)]),
       prepBlock(week.endPrepBlock)].filter(Boolean).join('');
     const recipes=week.days.map((day,di)=>`<section class="recipe-day"><h3>${esc(day.name)}</h3>${day.meals.map(meal=>{
